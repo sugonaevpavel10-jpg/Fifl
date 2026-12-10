@@ -17,7 +17,7 @@
     --radius: 14px; --font-body: 'Golos Text', system-ui, sans-serif;
     --font-head: 'Spectral', Georgia, serif; --font-head-weight: 600; --btn-color: #14161a;
     --rating-bg: #f50000;
-    --app-max-width: 800px; /* Базовая ширина для ноутбуков */
+    --app-max-width: 800px;
     --app-padding: 30px 28px 28px;
   }
   body.theme-kids {
@@ -310,10 +310,13 @@
 
 <script>
 /* ==========================================================
-   КЛЮЧИ И НАСТРОЙКИ (Без изменений)
+   НАСТРОЙКИ
    ========================================================== */
-const GEMINI_API_KEY = 'AQ.Ab8RN6I_PKqaZV8JqEtNBV0hocXv4dvf--bKlxi0VMfqKlSt4Q';
-const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+// Адрес вашего Cloudflare Worker
+const PROXY_URL = 'https://hidden-river-2eb2workerjs.sugonaevpavel10.workers.dev';
+
+// Актуальные модели Gemini (замените, если ваш Worker поддерживает другие)
+const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash'];
 
 const AGE_MODES = {
   kids: { theme: 'theme-kids', brand: 'Что посмотрим <em>/</em> маленькие', questions: 5 },
@@ -561,6 +564,8 @@ async function showResult() {
 
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
+const NO_POSTER = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="500" height="750"><rect width="100%" height="100%" fill="#2c313a"/><text x="250" y="400" font-size="100" text-anchor="middle">🎬</text></svg>');
+
 async function fetchPoster(title, year) {
   try {
     let query = encodeURIComponent(title);
@@ -581,7 +586,7 @@ async function fetchPoster(title, year) {
   } catch (e) {
     console.warn('Не удалось найти постер для', title);
   }
-  return `https://via.placeholder.com/500x750?text=${encodeURIComponent(title)}`;
+  return NO_POSTER;
 }
 
 async function fetchMoviesFromAI() {
@@ -615,22 +620,35 @@ async function fetchMoviesFromAI() {
   let delay = 1000;
 
   for (const model of GEMINI_MODELS) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
     try {
-      const response = await fetch(url, {
+      const response = await fetch(PROXY_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        body: JSON.stringify({ model, prompt })
       });
 
       if (!response.ok) {
-        const err = await response.json();
-        throw new Error(err.error?.message || 'Ошибка сети');
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.error?.message || `Ошибка сети: ${response.status}`);
       }
 
       const data = await response.json();
+      
+      if (!data.candidates || !data.candidates[0] || !data.candidates[0].content) {
+        throw new Error('Некорректный ответ от ИИ');
+      }
+
       let text = data.candidates[0].content.parts[0].text;
+      
+      // Очистка от возможных markdown-оберток
       text = text.replace(/```json/g, '').replace(/```/g, '').trim();
+      
+      // Поиск начала и конца массива на всякий случай
+      const startIdx = text.indexOf('[');
+      const endIdx = text.lastIndexOf(']');
+      if (startIdx !== -1 && endIdx !== -1) {
+        text = text.substring(startIdx, endIdx + 1);
+      }
      
       const movies = JSON.parse(text);
      
@@ -648,7 +666,7 @@ async function fetchMoviesFromAI() {
       delay *= 2;
     }
   }
-  throw new Error(`Все модели перегружены. ${lastError.message}`);
+  throw new Error(`Не получилось подобрать фильмы. ${lastError.message}`);
 }
 
 function renderResultsScreen() {
@@ -672,7 +690,7 @@ function renderActiveMovie() {
  
   document.getElementById('movieDisplay').innerHTML = `
     <div class="poster-container">
-      <img src="${movie.poster}" alt="${movie.title}" onerror="this.src='https://via.placeholder.com/500x750?text=${encodeURIComponent(movie.title)}'">
+      <img src="${movie.poster}" alt="${movie.title}" onerror="this.onerror=null;this.src=NO_POSTER">
     </div>
     <div class="title-row">
       <h2>${movie.title}</h2>
@@ -697,7 +715,7 @@ function renderCarousel() {
     };
    
     item.innerHTML = `
-      <img src="${movie.poster}" alt="${movie.title}" loading="lazy" onerror="this.src='https://via.placeholder.com/100x150?text=${encodeURIComponent(movie.title)}'">
+      <img src="${movie.poster}" alt="${movie.title}" loading="lazy" onerror="this.onerror=null;this.src=NO_POSTER">
       <div class="p-rating">${movie.rating}</div>
     `;
     carousel.appendChild(item);
@@ -707,4 +725,4 @@ function renderCarousel() {
 renderStartScreen();
 </script>
 </body>
-</html>
+  </html>

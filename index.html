@@ -1,1 +1,710 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Что посмотреть</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=Spectral:wght@500;600&family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* =========================================================
+     БАЗОВЫЕ ПЕРЕМЕННЫЕ И СТИЛИ
+     ========================================================= */
+  :root {
+    --bg: #14161a; --panel: #1b1e24; --panel-2: #22262e; --line: #2c313a;
+    --text: #e8e6e1; --muted: #8b8f99; --accent: #d8b26a; --accent-dim: #a8894f;
+    --radius: 14px; --font-body: 'Golos Text', system-ui, sans-serif;
+    --font-head: 'Spectral', Georgia, serif; --font-head-weight: 600; --btn-color: #14161a;
+    --rating-bg: #f50000;
+    --app-max-width: 800px; /* Базовая ширина для ноутбуков */
+    --app-padding: 30px 28px 28px;
+  }
+  body.theme-kids {
+    --bg: #fff6e9; --panel: #ffffff; --panel-2: #fff1d9; --line: #ffe0b3;
+    --text: #3b2a1a; --muted: #9a7f5f; --accent: #ff9f43; --accent-dim: #f08a1f;
+    --radius: 22px; --font-body: 'Baloo 2', sans-serif; --font-head: 'Baloo 2', sans-serif;
+    --font-head-weight: 800; --btn-color: #ffffff;
+    background-image: radial-gradient(circle at 15% 20%, #ffe3a355 0, transparent 32%), radial-gradient(circle at 85% 80%, #b3e5ff55 0, transparent 32%);
+  }
+  body.theme-teen {
+    --bg: #0f1220; --panel: #171b2c; --panel-2: #1f2438; --line: #2b3350;
+    --text: #eef0f7; --muted: #8b93b0; --accent: #7c5cff; --accent-dim: #5e42d6;
+    --radius: 16px; --font-body: 'Golos Text', sans-serif; --font-head: 'Golos Text', sans-serif;
+    --font-head-weight: 800; --btn-color: #ffffff;
+    background-image: radial-gradient(circle at 80% 10%, #22d3ee33 0, transparent 40%), radial-gradient(circle at 10% 90%, #7c5cff33 0, transparent 40%);
+  }
+  body.theme-adult {
+    background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,.025) 1px, transparent 0);
+    background-size: 22px 22px;
+  }
 
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-body); background-color: var(--bg); color: var(--text);
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 28px 20px; line-height: 1.5; transition: background-color .4s, color .4s;
+  }
+
+  /* =========================================================
+     СТАРТОВЫЙ ЭКРАН (ВЫБОР ВОЗРАСТА)
+     ========================================================= */
+  .start-screen { width: 100%; max-width: 900px; display: flex; flex-direction: column; gap: 40px; animation: fadeUp .6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .start-header { text-align: center; }
+  .start-header h1 { font-family: 'Spectral', Georgia, serif; font-size: 38px; font-weight: 600; margin-bottom: 12px; letter-spacing: -0.5px; }
+  .start-header p { color: var(--muted); font-size: 16px; }
+ 
+  .age-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .age-card {
+    position: relative; border-radius: 24px; padding: 32px 24px; text-align: left; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.06); background: #1b1e24; overflow: hidden;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+    display: flex; flex-direction: column; min-height: 260px; justify-content: flex-end;
+  }
+  .age-card::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.4s ease; z-index: 0; }
+  .age-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+  .age-card:hover::before { opacity: 1; }
+  .age-card.kids { background: linear-gradient(145deg, #fff3e0, #ffe0b2); color: #3b2a1a; }
+  .age-card.kids::before { background: radial-gradient(circle at top right, #ffffff, transparent 70%); }
+  .age-card.teen { background: linear-gradient(145deg, #171b2c, #0f1220); color: #eef0f7; border-color: #2b3350; }
+  .age-card.teen::before { background: radial-gradient(circle at top right, #7c5cff44, transparent 70%); }
+  .age-card.adult { background: linear-gradient(145deg, #1b1e24, #14161a); color: #e8e6e1; }
+  .age-card.adult::before { background: radial-gradient(circle at top right, #d8b26a33, transparent 70%); }
+  .age-card-content { position: relative; z-index: 2; display: flex; flex-direction: column; height: 100%; }
+  .age-icon { font-size: 48px; margin-bottom: auto; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2)); transition: transform 0.3s ease; }
+  .age-card:hover .age-icon { transform: scale(1.1) rotate(-5deg); }
+  .age-card h2 { font-size: 24px; font-weight: 800; margin-bottom: 8px; line-height: 1.2; letter-spacing: -0.5px; }
+  .age-card p { font-size: 14px; line-height: 1.5; opacity: 0.7; }
+  .age-card.kids p { color: #6d4c41; font-weight: 500; }
+  .age-card.teen p { color: #a4afc9; }
+  .age-card.adult p { color: #8b8f99; }
+  .age-card .fake-btn { margin-top: 24px; padding: 12px 20px; border-radius: 10px; font-weight: 700; font-size: 14px; text-align: center; transition: all 0.3s ease; opacity: 0.8; }
+  .age-card.kids .fake-btn { background: #ff9f43; color: #fff; }
+  .age-card.teen .fake-btn { background: #7c5cff; color: #fff; }
+  .age-card.adult .fake-btn { background: #d8b26a; color: #14161a; }
+  .age-card:hover .fake-btn { opacity: 1; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0,0,0,0.2); }
+
+  /* =========================================================
+     ОСНОВНАЯ КАРТОЧКА (ТЕСТ И РЕЗУЛЬТАТ)
+     ========================================================= */
+  .card {
+    width: 100%; max-width: var(--app-max-width); background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: var(--app-padding); box-shadow: 0 18px 50px -20px rgba(0,0,0,.35);
+    position: relative; animation: rise .45s ease-out both; transition: background .4s, border-color .4s;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  body.theme-adult .card::before { content: ''; position: absolute; top: -10px; left: 34px; width: 74px; height: 22px; background: rgba(216,178,106,.14); border: 1px solid rgba(216,178,106,.25); transform: rotate(-3deg); border-radius: 2px; }
+ 
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 26px; }
+  header h1 { font-family: var(--font-head); font-size: 21px; font-weight: var(--font-head-weight); letter-spacing: .2px; }
+  header h1 em { color: var(--accent); font-style: normal; }
+  header .counter { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+ 
+  .track { height: 3px; background: var(--line); border-radius: 3px; margin-bottom: 28px; overflow: hidden; }
+  .track i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .5s cubic-bezier(.25,.8,.3,1); }
+ 
+  .question { font-family: var(--font-head); font-size: 25px; font-weight: var(--font-head-weight); line-height: 1.32; margin-bottom: 24px; min-height: 66px; animation: qIn .35s ease-out both; }
+  body.theme-kids .question { font-size: 27px; }
+  body.theme-teen .question { font-size: 23px; }
+  @keyframes qIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+ 
+  .answers { display: grid; gap: 10px; }
+  .answer {
+    font-family: inherit; font-size: 15px; color: var(--text); text-align: left;
+    padding: 15px 17px; background: var(--panel-2); border: 1px solid var(--line);
+    border-radius: calc(var(--radius) - 4px); cursor: pointer;
+    display: flex; align-items: center; gap: 11px;
+    transition: border-color .15s, background .15s, transform .12s; animation: aIn .35s ease-out both;
+  }
+  body.theme-kids .answer { font-size: 17px; padding: 16px 18px; }
+  .answer:nth-child(1){ animation-delay:.03s } .answer:nth-child(2){ animation-delay:.07s }
+  .answer:nth-child(3){ animation-delay:.11s } .answer:nth-child(4){ animation-delay:.15s }
+  @keyframes aIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .answer .k { font-size: 12px; color: var(--accent); font-variant-numeric: tabular-nums; min-width: 16px; opacity: .8; }
+  .answer .em { font-size: 18px; }
+  .answer:hover { border-color: var(--accent-dim); filter: brightness(1.06); }
+  .answer:active { transform: scale(.99); }
+
+  /* =========================================================
+     ЭКРАН РЕЗУЛЬТАТА (ФИЛЬМ)
+     ========================================================= */
+  .movie-display { animation: qIn .4s ease-out both; }
+  .poster-container {
+    width: 100%; aspect-ratio: 2/3; max-height: 500px;
+    border-radius: calc(var(--radius) - 4px); overflow: hidden;
+    background: #000; margin-bottom: 18px;
+    position: relative; display: flex; justify-content: center;
+  }
+  .poster-container img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
+  .poster-container:hover img { transform: scale(1.02); }
+ 
+  .title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+  .title-row h2 { font-family: var(--font-head); font-size: 24px; font-weight: var(--font-head-weight); line-height: 1.2; }
+  body.theme-kids .title-row h2 { font-size: 26px; }
+  .title-row .yr { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .rating { background: var(--rating-bg); color: #fff; padding: 2px 8px; border-radius: 4px; font-weight: 800; font-size: 13px; font-family: system-ui, sans-serif; }
+  .desc { font-size: 14.5px; line-height: 1.65; color: var(--muted); margin: 6px 0 24px; }
+  body.theme-kids .desc { font-size: 16px; color: var(--text); }
+
+  /* Карусель */
+  .carousel-wrapper { margin-bottom: 24px; border-top: 1px solid var(--line); padding-top: 20px; }
+  .carousel-title { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 12px; }
+  .carousel { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .carousel::-webkit-scrollbar { height: 6px; }
+  .carousel::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+ 
+  .poster-item {
+    flex: 0 0 100px; cursor: pointer; border-radius: 8px; overflow: hidden;
+    border: 2px solid transparent; transition: all 0.2s; opacity: 0.6;
+    position: relative; aspect-ratio: 2/3; background: var(--panel-2);
+  }
+  .poster-item:hover { opacity: 1; transform: translateY(-2px); }
+  .poster-item.active { border-color: var(--accent); opacity: 1; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+  .poster-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .poster-item .no-img { display: flex; align-items: center; justify-content: center; height: 100%; font-size: 11px; text-align: center; padding: 6px; color: var(--muted); }
+  .poster-item .p-rating { position: absolute; bottom: 4px; left: 4px; background: rgba(0,0,0,0.8); color: #f50000; font-weight: 800; font-size: 11px; padding: 1px 4px; border-radius: 3px; }
+
+  /* Кнопки */
+  .btn { font-family: inherit; width: 100%; font-size: 15px; font-weight: 700; padding: 14px; border-radius: calc(var(--radius) - 4px); border: 2px solid var(--accent-dim); color: var(--btn-color); background: var(--accent); cursor: pointer; transition: filter .15s, transform .12s; }
+  .btn:hover { filter: brightness(1.08); } .btn:active { transform: scale(.99); }
+  .btn-outline { background: transparent; color: var(--text); border-color: var(--line); }
+  .btn-outline:hover { background: var(--panel-2); }
+ 
+  .status { text-align: center; font-size: 15px; color: var(--accent); padding: 40px 0; font-weight: 600; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+  .error { color: #e88; font-size: 14px; line-height: 1.6; padding: 16px; background: #2a1a1a; border: 1px solid #5a2a2a; border-radius: 10px; margin-bottom: 16px; word-break: break-word;}
+
+  /* Модальное окно */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+  .modal-overlay.active { opacity: 1; pointer-events: all; }
+  .modal-box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 32px; width: 100%; max-width: 400px; text-align: center; transform: translateY(20px) scale(0.95); transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+  .modal-overlay.active .modal-box { transform: translateY(0) scale(1); }
+  .modal-box h2 { font-family: var(--font-head); font-size: 24px; margin-bottom: 8px; color: var(--text); }
+  .modal-box p { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+  .modal-box input[type="date"] { width: 100%; padding: 14px; font-family: inherit; font-size: 16px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; color: var(--text); margin-bottom: 16px; outline: none; transition: border-color 0.2s; }
+  .modal-box input[type="date"]:focus { border-color: var(--accent); }
+  .modal-error { color: #ff6b6b; font-size: 13px; margin-bottom: 16px; display: none; }
+  .modal-error.show { display: block; }
+  .modal-btns { display: flex; gap: 10px; }
+  .modal-btns .btn { flex: 1; }
+
+  /* =========================================================
+     📱 АДАПТАЦИЯ ПОД ТЕЛЕФОНЫ (до 600px)
+     ========================================================= */
+  @media (max-width: 600px) {
+    :root {
+      --app-max-width: 100%;
+      --app-padding: 20px 16px;
+    }
+    body { padding: 12px 10px; }
+    .start-header h1 { font-size: 28px; }
+    .age-grid { grid-template-columns: 1fr; gap: 12px; }
+    .age-card { min-height: auto; flex-direction: row; align-items: center; padding: 20px; }
+    .age-icon { margin-bottom: 0; margin-right: 16px; font-size: 36px; }
+    .fake-btn { display: none; }
+   
+    .question { font-size: 20px; min-height: 0; margin-bottom: 20px; }
+    body.theme-kids .question { font-size: 22px; }
+    .answer { font-size: 14px; padding: 12px 14px; }
+    body.theme-kids .answer { font-size: 16px; padding: 14px 16px; }
+   
+    .poster-container { max-height: 350px; margin-bottom: 14px; }
+    .title-row h2 { font-size: 20px; }
+    .desc { font-size: 13.5px; margin-bottom: 16px; }
+    .carousel-title { font-size: 11px; }
+    .poster-item { flex: 0 0 80px; }
+    .btn { font-size: 14px; padding: 12px; }
+   
+    .modal-box { padding: 20px; margin: 16px; }
+  }
+
+  /* =========================================================
+     📱 АДАПТАЦИЯ ПОД ПЛАНШЕТЫ (601px – 1024px)
+     ========================================================= */
+  @media (min-width: 601px) and (max-width: 1024px) {
+    :root {
+      --app-max-width: 700px;
+      --app-padding: 26px 24px;
+    }
+    body { padding: 20px; }
+    .start-header h1 { font-size: 34px; }
+    .age-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .age-card { min-height: 220px; padding: 24px 18px; }
+    .age-icon { font-size: 40px; }
+    .age-card h2 { font-size: 20px; }
+    .age-card p { font-size: 13px; }
+   
+    .question { font-size: 24px; }
+    body.theme-kids .question { font-size: 26px; }
+    .answer { font-size: 15px; padding: 14px 16px; }
+    body.theme-kids .answer { font-size: 17px; padding: 15px 17px; }
+   
+    .poster-container { max-height: 450px; }
+    .title-row h2 { font-size: 26px; }
+    body.theme-kids .title-row h2 { font-size: 28px; }
+    .desc { font-size: 15px; }
+    .poster-item { flex: 0 0 90px; }
+  }
+
+  /* =========================================================
+     📺 АДАПТАЦИЯ ПОД ТЕЛЕВИЗОРЫ (от 1921px)
+     ========================================================= */
+  @media (min-width: 1921px) {
+    :root {
+      --app-max-width: 1200px;
+      --app-padding: 50px 40px;
+    }
+    body { padding: 40px 60px; }
+    .start-header h1 { font-size: 56px; margin-bottom: 20px; }
+    .start-header p { font-size: 24px; }
+    .age-grid { gap: 30px; }
+    .age-card { min-height: 380px; padding: 40px 32px; border-radius: 32px; }
+    .age-icon { font-size: 72px; }
+    .age-card h2 { font-size: 32px; }
+    .age-card p { font-size: 18px; }
+    .fake-btn { font-size: 18px; padding: 16px 24px; }
+   
+    header h1 { font-size: 32px; }
+    header .counter { font-size: 18px; }
+    .track { height: 6px; margin-bottom: 40px; }
+    .question { font-size: 36px; min-height: 100px; margin-bottom: 30px; }
+    body.theme-kids .question { font-size: 40px; }
+    .answer { font-size: 22px; padding: 24px 28px; gap: 16px; border-radius: 12px; }
+    body.theme-kids .answer { font-size: 24px; padding: 26px 30px; }
+    .answer .k { font-size: 18px; }
+    .answer .em { font-size: 24px; }
+   
+    .poster-container { max-height: 700px; border-radius: 16px; margin-bottom: 24px; }
+    .title-row h2 { font-size: 36px; }
+    .title-row .yr { font-size: 22px; }
+    .rating { font-size: 18px; padding: 4px 12px; }
+    .desc { font-size: 20px; margin: 10px 0 30px; line-height: 1.7; }
+    .carousel-title { font-size: 18px; margin-bottom: 16px; }
+    .poster-item { flex: 0 0 160px; border-radius: 12px; }
+    .poster-item .p-rating { font-size: 16px; padding: 2px 8px; }
+   
+    .btn { font-size: 20px; padding: 20px; border-radius: 12px; border-width: 3px; }
+    .modal-box { max-width: 600px; padding: 50px; }
+    .modal-box h2 { font-size: 36px; }
+    .modal-box p { font-size: 20px; margin-bottom: 30px; }
+    .modal-box input { font-size: 22px; padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+<div class="modal-overlay" id="ageModal">
+  <div class="modal-box">
+    <h2>Подтверждение возраста</h2>
+    <p>Этот раздел содержит фильмы 18+. Пожалуйста, укажите вашу дату рождения.</p>
+    <input type="date" id="birthDate" max="2026-12-31">
+    <div class="modal-error" id="ageError">Вам нет 18 лет. Выберите другую категорию.</div>
+    <div class="modal-btns">
+      <button class="btn btn-outline" onclick="closeModal()">Отмена</button>
+      <button class="btn" onclick="checkAge()">Войти</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================
+   КЛЮЧИ И НАСТРОЙКИ (Без изменений)
+   ========================================================== */
+const GEMINI_API_KEY = 'AQ.Ab8RN6I_PKqaZV8JqEtNBV0hocXv4dvf--bKlxi0VMfqKlSt4Q';
+const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+
+const AGE_MODES = {
+  kids: { theme: 'theme-kids', brand: 'Что посмотрим <em>/</em> маленькие', questions: 5 },
+  teen: { theme: 'theme-teen', brand: 'Киноподбор <em>/</em> 12+', questions: 6 },
+  adult: { theme: 'theme-adult', brand: 'Киноподбор <em>/</em> 18+', questions: 7 }
+};
+
+const QUESTION_POOLS = {
+  kids: [
+    { q: 'Что ты хочешь увидеть сегодня?', a: [
+      { text: 'Что-то смешное', emoji: '😄', tags: { genres: ['комедия', 'мультфильм'] } },
+      { text: 'Приключения', emoji: '🗺', tags: { genres: ['приключения', 'мультфильм'] } },
+      { text: 'Волшебство и сказки', emoji: '🪄', tags: { genres: ['фэнтези', 'семейный'] } },
+      { text: 'Про зверят', emoji: '🐶', tags: { genres: ['мультфильм', 'семейный'] } }
+    ]},
+    { q: 'Кто будет смотреть?', a: [
+      { text: 'Я сам(а)', emoji: '🧸', tags: { company: 'один' } },
+      { text: 'С семьёй', emoji: '👨‍👩‍👧', tags: { company: 'с семьёй' } }
+    ]},
+    { q: 'Какой герой тебе ближе?', a: [
+      { text: 'Смелый и сильный', emoji: '🦸', tags: { hero: 'смелый' } },
+      { text: 'Весёлый и смешной', emoji: '🤡', tags: { hero: 'весёлый' } },
+      { text: 'Умный и хитрый', emoji: '🦊', tags: { hero: 'умный' } }
+    ]},
+    { q: 'Куда бы ты хотел(а) попасть?', a: [
+      { text: 'В космос', emoji: '🚀', tags: { setting: 'космос' } },
+      { text: 'В подводный мир', emoji: '🐠', tags: { setting: 'океан' } },
+      { text: 'В волшебную страну', emoji: '🏰', tags: { setting: 'сказка' } },
+      { text: 'К динозаврам', emoji: '🦕', tags: { setting: 'динозавры' } }
+    ]},
+    { q: 'Что важнее в мультике?', a: [
+      { text: 'Чтобы было красиво', emoji: '🌈', tags: { style: 'визуал' } },
+      { text: 'Чтобы было смешно', emoji: '🤣', tags: { style: 'юмор' } },
+      { text: 'Чтобы было интересно', emoji: '🧩', tags: { style: 'сюжет' } }
+    ]}
+  ],
+  teen: [
+    { q: 'Какое настроение сейчас?', a: [
+      { text: 'Хочу посмеяться', emoji: '😄', tags: { genres: ['комедия'] } },
+      { text: 'Хочу экшена', emoji: '💥', tags: { genres: ['боевик', 'приключения'] } },
+      { text: 'Хочу влюбиться', emoji: '💜', tags: { genres: ['мелодрама', 'драма'] } },
+      { text: 'Хочу загадку', emoji: '🔍', tags: { genres: ['детектив', 'триллер'] } }
+    ]},
+    { q: 'Что для тебя важнее в кино?', a: [
+      { text: 'Чтобы было красиво', emoji: '🎨', tags: { style: 'визуал' } },
+      { text: 'Чтобы сюжет держал', emoji: '📖', tags: { style: 'сюжет' } },
+      { text: 'Атмосфера и музыка', emoji: '🎵', tags: { style: 'атмосфера' } }
+    ]},
+    { q: 'Какой финал тебе ближе?', a: [
+      { text: 'Счастливый и добрый', emoji: '🌞', tags: { ending: 'хэппи-энд' } },
+      { text: 'Грустный, но красивый', emoji: '🌧', tags: { ending: 'грустный' } },
+      { text: 'Неожиданный поворот', emoji: '🌀', tags: { ending: 'твист' } }
+    ]},
+    { q: 'Что выберешь?', a: [
+      { text: 'Новинки (2020+)', emoji: '🆕', tags: { era: 'только новое' } },
+      { text: 'Проверенную классику', emoji: '📀', tags: { era: 'классика' } }
+    ]},
+    { q: 'Насколько ты смелый(ая)?', a: [
+      { text: 'Хочу напряжённые моменты', emoji: '😨', tags: { genres: ['триллер', 'ужасы'] } },
+      { text: 'Лучше без страшилок', emoji: '😌', tags: { genres: ['комедия', 'мелодрама'] } },
+      { text: 'Немного волнения норм', emoji: '🫨', tags: { genres: ['приключения', 'боевик'] } }
+    ]},
+    { q: 'Что тебе ближе по духу?', a: [
+      { text: 'Фэнтези и магия', emoji: '🐉', tags: { genres: ['фэнтези'] } },
+      { text: 'Фантастика и будущее', emoji: '🛸', tags: { genres: ['фантастика'] } },
+      { text: 'Реальная жизнь подростков', emoji: '🎒', tags: { genres: ['драма'] } }
+    ]}
+  ],
+  adult: [
+    { q: 'Чего вы ждёте от просмотра?', a: [
+      { text: 'Отвлечься и отдохнуть', tags: { genres: ['комедия', 'приключения'] } },
+      { text: 'Пищу для размышлений', tags: { genres: ['драма', 'фантастика'] } },
+      { text: 'Напряжения до титров', tags: { genres: ['триллер', 'криминал'] } },
+      { text: 'Тихой человеческой истории', tags: { genres: ['мелодрама', 'драма'] } }
+    ]},
+    { q: 'Какой темп вам комфортнее?', a: [
+      { text: 'Спокойный, размеренный', tags: { pace: 'медленный' } },
+      { text: 'Динамичный, без провисаний', tags: { pace: 'быстрый' } }
+    ]},
+    { q: 'Что перевешивает при выборе?', a: [
+      { text: 'Визуальный язык и картинка', tags: { style: 'визуал' } },
+      { text: 'Сценарий и структура', tags: { style: 'сюжет' } },
+      { text: 'Атмосфера и звук', tags: { style: 'атмосфера' } }
+    ]},
+    { q: 'Какой финал вам ближе?', a: [
+      { text: 'Светлый и дающий надежду', tags: { ending: 'хэппи-энд' } },
+      { text: 'Открытый, без ответов', tags: { ending: 'открытый' } },
+      { text: 'Жёсткий и реалистичный', tags: { ending: 'жёсткий' } }
+    ]},
+    { q: 'Ограничения по эпохе?', a: [
+      { text: 'Только современное (2015+)', tags: { era: 'современное' } },
+      { text: 'Классика 80-х–2000-х', tags: { era: 'классика' } },
+      { text: 'Без разницы', tags: { era: 'любое' } }
+    ]},
+    { q: 'С кем будет просмотр?', a: [
+      { text: 'Наедине с собой', emoji: '🎧', tags: { company: 'один' } },
+      { text: 'С друзьями', emoji: '🍻', tags: { company: 'друзья' } },
+      { text: 'Вдвоём', emoji: '🫂', tags: { company: 'пара' } }
+    ]},
+    { q: 'Какая тематика вам интересна?', a: [
+      { text: 'Психология и отношения', tags: { theme: 'психология' } },
+      { text: 'История и биографии', tags: { theme: 'история' } },
+      { text: 'Наука и технологии', tags: { theme: 'наука' } },
+      { text: 'Криминал и расследования', tags: { theme: 'криминал' } }
+    ]}
+  ]
+};
+
+const app = document.getElementById('app');
+const modal = document.getElementById('ageModal');
+const birthDateInput = document.getElementById('birthDate');
+const ageError = document.getElementById('ageError');
+let mode = null;
+let questions = [];
+let step = 0;
+let params = {};
+let currentMovies = [];
+let activeMovieIndex = 0;
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function buildQuestions(modeKey) {
+  const pool = QUESTION_POOLS[modeKey];
+  return shuffle([...pool]).slice(0, AGE_MODES[modeKey].questions);
+}
+
+function renderStartScreen() {
+  document.body.className = 'theme-adult';
+  app.innerHTML = `
+    <div class="start-screen">
+      <div class="start-header">
+        <h1>Какой фильм вам подойдёт?</h1>
+        <p>Выберите возрастную категорию, и мы подберём идеальный вариант.</p>
+      </div>
+      <div class="age-grid">
+        <button class="age-card kids" onclick="startGame('kids')"><div class="age-card-content"><div class="age-icon">🧸</div><h2>До 12 лет</h2><p>Мультики, сказки, добрые приключения.</p><div class="fake-btn">Выбрать</div></div></button>
+        <button class="age-card teen" onclick="startGame('teen')"><div class="age-card-content"><div class="age-icon">🎧</div><h2>12–17 лет</h2><p>Фэнтези, экшен, истории про подростков.</p><div class="fake-btn">Выбрать</div></div></button>
+        <button class="age-card adult" onclick="openAgeModal()"><div class="age-card-content"><div class="age-icon">🎬</div><h2>18 и старше</h2><p>Драмы, триллеры и авторское кино.</p><div class="fake-btn">Выбрать</div></div></button>
+      </div>
+    </div>
+  `;
+}
+
+function openAgeModal() {
+  modal.classList.add('active');
+  birthDateInput.value = '';
+  ageError.classList.remove('show');
+  birthDateInput.focus();
+}
+
+function closeModal() { modal.classList.remove('active'); }
+
+function checkAge() {
+  const val = birthDateInput.value;
+  if (!val) { ageError.textContent = 'Пожалуйста, введите дату рождения.'; ageError.classList.add('show'); return; }
+  const birthDate = new Date(val);
+  const today = new Date();
+  let age = today.getFullYear() - birthDate.getFullYear();
+  const m = today.getMonth() - birthDate.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) age--;
+  if (age >= 18) { closeModal(); startGame('adult'); }
+  else { ageError.textContent = 'К сожалению, вам нет 18 лет.'; ageError.classList.add('show'); }
+}
+
+modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+function startGame(modeKey) {
+  mode = modeKey;
+  document.body.className = AGE_MODES[modeKey].theme;
+  questions = buildQuestions(modeKey);
+  step = 0;
+  params = {};
+  renderQuizCard();
+  renderQuestion();
+}
+
+function renderQuizCard() {
+  app.innerHTML = `
+    <div class="card">
+      <header><h1 id="brand">${AGE_MODES[mode].brand}</h1><span class="counter" id="counter"></span></header>
+      <div class="track"><i id="trackFill"></i></div>
+      <div id="quiz-content"></div>
+    </div>
+  `;
+}
+
+function renderQuestion() {
+  const total = questions.length;
+  document.getElementById('counter').textContent = `${step + 1} / ${total}`;
+  document.getElementById('trackFill').style.width = `${(step / total) * 100}%`;
+  const q = questions[step];
+  const content = document.getElementById('quiz-content');
+  content.innerHTML = `<div class="question">${q.q}</div><div class="answers"></div>`;
+  const answersEl = content.querySelector('.answers');
+  q.a.forEach((ans, i) => {
+    const b = document.createElement('button');
+    b.className = 'answer';
+    b.innerHTML = `<span class="k">${i + 1}</span>${ans.emoji ? `<span class="em">${ans.emoji}</span>` : ''}<span>${ans.text}</span>`;
+    b.onclick = () => choose(ans);
+    answersEl.appendChild(b);
+  });
+}
+
+function choose(ans) {
+  Object.keys(ans.tags).forEach(key => {
+    if (Array.isArray(ans.tags[key])) {
+      params[key] = ans.tags[key];
+    } else {
+      params[key] = ans.tags[key];
+    }
+  });
+
+  step++;
+  if (step < questions.length) renderQuestion();
+  else showResult();
+}
+
+async function showResult() {
+  document.getElementById('counter').textContent = 'ИИ думает...';
+  document.getElementById('trackFill').style.width = '100%';
+  document.getElementById('quiz-content').innerHTML = `<div class="status">Нейросеть подбирает для вас 10 фильмов...</div>`;
+ 
+  try {
+    currentMovies = await fetchMoviesFromAI();
+    if (!currentMovies || currentMovies.length === 0) throw new Error('ИИ не смог подобрать фильмы.');
+    activeMovieIndex = 0;
+    renderResultsScreen();
+  } catch (e) {
+    document.getElementById('quiz-content').innerHTML = `
+      <div class="error">
+        <strong>Ошибка:</strong><br>${e.message}<br><br>
+        <button class="btn" onclick="startGame('${mode}')">Ещё раз</button>
+        <button class="btn btn-outline" onclick="renderStartScreen()">На главную</button>
+      </div>
+    `;
+    document.getElementById('counter').textContent = 'ошибка';
+  }
+}
+
+const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+async function fetchPoster(title, year) {
+  try {
+    let query = encodeURIComponent(title);
+    let url = `https://api.themoviedb.org/3/search/movie?api_key=8265bd1679663a7ea12ac168da84d2e8&language=ru-RU&query=${query}&year=${year}`;
+    let res = await fetch(url);
+    let data = await res.json();
+   
+    if ((!data.results || data.results.length === 0) && year) {
+       url = `https://api.themoviedb.org/3/search/movie?api_key=8265bd1679663a7ea12ac168da84d2e8&language=ru-RU&query=${query}`;
+       res = await fetch(url);
+       data = await res.json();
+    }
+
+    if (data.results && data.results.length > 0) {
+      const movie = data.results[0];
+      if (movie.poster_path) return `https://image.tmdb.org/t/p/w500${movie.poster_path}`;
+    }
+  } catch (e) {
+    console.warn('Не удалось найти постер для', title);
+  }
+  return `https://via.placeholder.com/500x750?text=${encodeURIComponent(title)}`;
+}
+
+async function fetchMoviesFromAI() {
+  let promptParts = [];
+  if (params.genres) promptParts.push(`жанры: ${params.genres.join(', ')}`);
+  if (params.pace) promptParts.push(`темп: ${params.pace}`);
+  if (params.company) promptParts.push(`компания: ${params.company}`);
+  if (params.style) promptParts.push(`акцент: ${params.style}`);
+  if (params.era) promptParts.push(`эпоха: ${params.era}`);
+  if (params.ending) promptParts.push(`финал: ${params.ending}`);
+  if (params.hero) promptParts.push(`герой: ${params.hero}`);
+  if (params.setting) promptParts.push(`место: ${params.setting}`);
+  if (params.theme) promptParts.push(`тематика: ${params.theme}`);
+
+  const userWishes = promptParts.length > 0 ? promptParts.join(', ') : 'любые';
+  let ageStr = '';
+  if (mode === 'kids') ageStr = 'для детей (до 12 лет)';
+  else if (mode === 'teen') ageStr = 'для подростков (12-17 лет)';
+  else ageStr = 'для взрослых (18+)';
+
+  const prompt = `Ты — кинокритик. Подбери ровно 10 отличных фильмов ${ageStr}.
+Пользователь хочет: ${userWishes}.
+Ответь СТРОГО в формате JSON-массива (без markdown).
+Поля каждого объекта:
+"title" (название на русском),
+"year" (год выпуска числом),
+"rating" (оценка 0-10),
+"desc" (описание до 150 символов).`;
+
+  let lastError = null;
+  let delay = 1000;
+
+  for (const model of GEMINI_MODELS) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+
+      if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.error?.message || 'Ошибка сети');
+      }
+
+      const data = await response.json();
+      let text = data.candidates[0].content.parts[0].text;
+      text = text.replace(/```json/g, '').replace(/```/g, '').trim();
+     
+      const movies = JSON.parse(text);
+     
+      document.getElementById('quiz-content').innerHTML = `<div class="status">Загружаем постеры фильмов...</div>`;
+     
+      const posterPromises = movies.map(m => fetchPoster(m.title, m.year));
+      const posters = await Promise.all(posterPromises);
+     
+      movies.forEach((m, i) => { m.poster = posters[i]; });
+      return movies;
+    } catch (e) {
+      console.warn(`Модель ${model} не сработала:`, e.message);
+      lastError = e;
+      await sleep(delay);
+      delay *= 2;
+    }
+  }
+  throw new Error(`Все модели перегружены. ${lastError.message}`);
+}
+
+function renderResultsScreen() {
+  document.getElementById('counter').textContent = 'готово';
+  document.getElementById('quiz-content').innerHTML = `
+    <div class="movie-display" id="movieDisplay"></div>
+    <div class="carousel-wrapper">
+      <div class="carousel-title">Другие варианты от ИИ</div>
+      <div class="carousel" id="carousel"></div>
+    </div>
+    <button class="btn" onclick="startGame('${mode}')">Пройти заново</button>
+    <div style="height:10px"></div>
+    <button class="btn btn-outline" onclick="renderStartScreen()">Сменить возраст</button>
+  `;
+  renderActiveMovie();
+  renderCarousel();
+}
+
+function renderActiveMovie() {
+  const movie = currentMovies[activeMovieIndex];
+ 
+  document.getElementById('movieDisplay').innerHTML = `
+    <div class="poster-container">
+      <img src="${movie.poster}" alt="${movie.title}" onerror="this.src='https://via.placeholder.com/500x750?text=${encodeURIComponent(movie.title)}'">
+    </div>
+    <div class="title-row">
+      <h2>${movie.title}</h2>
+      <span class="yr">${movie.year}</span>
+      <span class="rating">${movie.rating}</span>
+    </div>
+    <p class="desc">${movie.desc}</p>
+  `;
+}
+
+function renderCarousel() {
+  const carousel = document.getElementById('carousel');
+  carousel.innerHTML = '';
+ 
+  currentMovies.forEach((movie, index) => {
+    const item = document.createElement('div');
+    item.className = `poster-item ${index === activeMovieIndex ? 'active' : ''}`;
+    item.onclick = () => {
+      activeMovieIndex = index;
+      renderActiveMovie();
+      renderCarousel();
+    };
+   
+    item.innerHTML = `
+      <img src="${movie.poster}" alt="${movie.title}" loading="lazy" onerror="this.src='https://via.placeholder.com/100x150?text=${encodeURIComponent(movie.title)}'">
+      <div class="p-rating">${movie.rating}</div>
+    `;
+    carousel.appendChild(item);
+  });
+}
+
+renderStartScreen();
+</script>
+</body>
+</html>
